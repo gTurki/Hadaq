@@ -1,0 +1,166 @@
+{
+  "schema_version": "1.0",
+  "site": {
+    "id": "diriyah",
+    "name": "Diriyah, At-Turaif",
+    "center": {
+      "lon": 46.5725,
+      "lat": 24.7336
+    },
+    "heavy_rain_days_per_year": 1.91,
+    "demo_storm_date": "2023-01-05",
+    "notes": "heavy_rain_days_per_year = 1.91, computed from Open-Meteo ERA5 (2015-2025) with an ASSUMED 10 mm/day threshold (hadaq_sim.cli rain-frequency). demo_storm_date = the real past storm we replay, picked from the wettest days (hadaq_sim.cli storms). ERA5 is a reanalysis, not a station measurement."
+  },
+  "building": {
+    "id": "B01",
+    "name": "Qasr Salwa (قصر سلوى)",
+    "osm_element_id": null,
+    "lon": 46.572637,
+    "lat": 24.7335,
+    "notes": "3D model: 'Diriyah Palace Founding Day' by mohamed (@almehmadi_sa), CC BY 4.0, an AI-generated (Meshy) model, not a survey. Placed at a placeholder spot in At-Turaif; real scan of this building is Round 2. Scale ASSUMED 31.25 m per model unit (25 m plus 25% for presence). osm_element_id stays null: the focus building is found by location (40 m around the wall)."
+  },
+  "walls": [
+    {
+      "id": "W01",
+      "building_id": "B01",
+      "name": "Main facade, street-level front wall",
+      "azimuth_deg": 270,
+      "height_m": 7.2,
+      "rows": 4,
+      "cols": 8,
+      "base_line": {
+        "start": {
+          "lon": 46.57235,
+          "lat": 24.7336474
+        },
+        "end": {
+          "lon": 46.57235,
+          "lat": 24.7333526
+        }
+      },
+      "notes": "Front wall of the palace model (about 33 m wide, 7.2 m tall at the assumed scale). azimuth_deg = direction the facade faces. start = LEFT end when you face the facade (column C1). Move the building by changing base_line and azimuth_deg together; the model follows the middle of base_line."
+    }
+  ],
+  "zones": {
+    "id_format": "{building_id}-{wall_id}-R{row}C{col}",
+    "rows_counted_from": "bottom (R1 = wall base)",
+    "cols_counted_from": "left, standing in front of the facade",
+    "value_weight_default": 1,
+    "value_weight_overrides": {
+      "B01-W01-R1C1": 0.1,
+      "B01-W01-R1C4": 1.5,
+      "B01-W01-R1C5": 1.5,
+      "B01-W01-R1C8": 0.1,
+      "B01-W01-R2C1": 0.1,
+      "B01-W01-R2C2": 0.1,
+      "B01-W01-R2C5": 4,
+      "B01-W01-R2C8": 0.1,
+      "B01-W01-R3C1": 0.1,
+      "B01-W01-R3C7": 0.1,
+      "B01-W01-R3C8": 0.1,
+      "B01-W01-R4C1": 0.1,
+      "B01-W01-R4C2": 0.1,
+      "B01-W01-R4C4": 4,
+      "B01-W01-R4C5": 4,
+      "B01-W01-R4C8": 0.1
+    },
+    "value_weight_notes": "ABC C score: relative heritage value of each zone (default 1). ASSUMED for the demo, not a survey: the parapet centre R4C4-R4C5 and the cracked mid-wall R2C5 (4) and the original wall foot R1C4-R1C5 (1.5) count most; zones we treat as later repairs (corners and edges, 0.1) count least. Replace with the conservator's value assessment."
+  },
+  "sensors": [
+    {
+      "id": "B01-S01",
+      "kind": "moisture",
+      "unit": "%rel",
+      "zone_id": "B01-W01-R1C3",
+      "device_id": "esp32-01",
+      "source": "real",
+      "label": "Base moisture (brick node)"
+    },
+    {
+      "id": "B01-S02",
+      "kind": "temperature",
+      "unit": "degC",
+      "zone_id": "B01-W01-R1C3",
+      "device_id": "esp32-01",
+      "source": "real",
+      "label": "Temperature (brick node)"
+    },
+    {
+      "id": "B01-S03",
+      "kind": "humidity",
+      "unit": "%RH",
+      "zone_id": "B01-W01-R1C3",
+      "device_id": "esp32-01",
+      "source": "real",
+      "label": "Humidity (brick node)"
+    },
+    {
+      "id": "B01-S04",
+      "kind": "moisture",
+      "unit": "%rel",
+      "zone_id": "B01-W01-R1C6",
+      "device_id": "sim-01",
+      "source": "sim",
+      "label": "Base moisture, east side"
+    },
+    {
+      "id": "B01-S05",
+      "kind": "moisture",
+      "unit": "%rel",
+      "zone_id": "B01-W01-R3C4",
+      "device_id": "sim-01",
+      "source": "sim",
+      "label": "Upper wall moisture"
+    },
+    {
+      "id": "B01-S06",
+      "kind": "crack_width",
+      "unit": "mm",
+      "zone_id": "B01-W01-R2C5",
+      "device_id": "sim-01",
+      "source": "sim",
+      "label": "Crack gauge"
+    },
+    {
+      "id": "B01-S07",
+      "kind": "moisture",
+      "unit": "%rel",
+      "zone_id": "B01-W01-R1C1",
+      "device_id": "sim-01",
+      "source": "sim",
+      "label": "Base moisture, north corner"
+    },
+    {
+      "id": "B01-S08",
+      "kind": "moisture",
+      "unit": "%rel",
+      "zone_id": "B01-W01-R2C3",
+      "device_id": "sim-01",
+      "source": "sim",
+      "label": "Mid-wall moisture"
+    },
+    {
+      "id": "B01-S09",
+      "kind": "tilt",
+      "unit": "deg",
+      "zone_id": "B01-W01-R4C5",
+      "device_id": "sim-01",
+      "source": "sim",
+      "label": "Wall tilt (inclinometer)"
+    }
+  ],
+  "cameras": [
+    {
+      "id": "B01-CAM01",
+      "wall_id": "W01",
+      "source": "sim",
+      "wall_bbox_px": [
+        80,
+        80,
+        1520,
+        1120
+      ],
+      "notes": "wall_bbox_px = [x0, y0, x1, y1] of the wall face inside the photo. Abdurhmn sets it from the real photo series."
+    }
+  ]
+}
