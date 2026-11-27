@@ -27,6 +27,23 @@ Then run the team's services as usual (`make agents`, `make sensors`, `make came
 Local XAMPP is MariaDB 10.4. Use `jdbc:mariadb://`: the MySQL driver silently drops the microseconds of every time
 on MariaDB, which breaks event order and sensor trends.
 
+## Frontend (`frontend/`)
+
+The team's web app (`apps/web` from Hadaq-AgentX: React + three.js 3D twin of Diriyah, building pages, damage map,
+sensors, camera, agent chat), copied as is. It talks to this backend on http://localhost:8000 and to the agents on
+http://localhost:8100 (change them in `frontend/.env.local`, see `.env.example`). It reads the building registry from
+the backend's copy (`src/main/resources/contracts/building_b01.json`), so both use the same file.
+
+```bash
+cd frontend
+npm ci          # once
+npm run dev     # http://localhost:5173
+npm run build   # typecheck + production build
+```
+
+To see live data, run the team's services from the Hadaq-AgentX repo against this backend: `make agents`
+(`HADAQ_LLM=mock` works without a key), `make sensors`, `make camera`, `make vision`.
+
 ## Layers
 
 | Package | What |

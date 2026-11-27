@@ -37,3 +37,8 @@ data/
 
 ### local IDE tool config ###
 .mcp.json
+
+### frontend (installed / built locally) ###
+frontend/node_modules/
+frontend/dist/
+frontend/.env.local
