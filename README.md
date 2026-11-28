@@ -27,6 +27,31 @@ Then run the team's services as usual (`make agents`, `make sensors`, `make came
 Local XAMPP is MariaDB 10.4. Use `jdbc:mariadb://`: the MySQL driver silently drops the microseconds of every time
 on MariaDB, which breaks event order and sensor trends.
 
+## Built-in demo (like https://hadaq.vercel.app)
+
+The hosted demo runs the sensor simulator, camera simulator and mock vision worker next to the API in one container.
+This backend has the same thing built in (package `Demo`, ports of Saleh's `wall_model.py` / `sensor_sim.py` and
+Abdurhmn's `demo_frames.py` / `camera_sim.py` / mock detector / worker), so the app alone shows:
+
+- **Live sensors**: the 9 B01 sensors every 2 s at 720x (one day per two minutes), reacting to `storm_started`,
+  `storm_ended`, `sensor_fault`, `new_crack`, `demo_reset` (so Activity's two-minute sensor run works)
+- **Camera**: a synthetic B01-CAM01 frame every 15 s (baseline; growing damage after `new_crack`), faces checked
+- **Detections**: the mock detector's 6 findings, mapped to zones, new / grown / unchanged against the last photo
+- **Risk**: a first storm simulation at startup when none exists, so the risk grid is filled
+
+Everything it makes is `synthetic`. Switch parts off when the real thing runs:
+
+| Env var | Turn off when |
+| --- | --- |
+| `DEMO_ENABLED=false` | all of it |
+| `DEMO_SENSORS=false` | the Python `sensor_sim.py` runs (else readings come twice) |
+| `DEMO_INCLUDE_REAL=false` | the real ESP32 brick node sends S01 to S03 |
+| `DEMO_CAMERA=false` | `camera_sim` or real photos are uploaded |
+| `DEMO_VISION=false` | the real RF-DETR vision worker runs |
+
+The agents' chat and automatic damage reports still need the agents service (`make agents`, `HADAQ_LLM=mock`), as on
+Render, where it runs in the same container.
+
 ## Frontend (`frontend/`)
 
 The team's web app (`apps/web` from Hadaq-AgentX: React + three.js 3D twin of Diriyah, building pages, damage map,

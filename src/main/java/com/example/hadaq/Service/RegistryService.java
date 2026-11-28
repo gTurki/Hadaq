@@ -101,6 +101,21 @@ public class RegistryService {
         return walls.stream().filter(w -> w.id().equals(wallId)).findFirst();
     }
 
+    // [x0, y0, x1, y1] of the wall face inside this camera's photos, and the wall it looks at
+    public Optional<CameraSpec> camera(String cameraId) {
+        for (JsonNode c : registry.path("cameras")) {
+            if (cameraId.equals(text(c, "id"))) {
+                JsonNode box = c.path("wall_bbox_px");
+                double[] bbox = {box.path(0).asDouble(), box.path(1).asDouble(), box.path(2).asDouble(), box.path(3).asDouble()};
+                return Optional.of(new CameraSpec(cameraId, text(c, "wall_id"), bbox));
+            }
+        }
+        return Optional.empty();
+    }
+
+    public record CameraSpec(String id, String wallId, double[] wallBboxPx) {
+    }
+
     public double siteLat() {
         return registry.path("site").path("center").path("lat").asDouble();
     }

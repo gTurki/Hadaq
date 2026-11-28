@@ -65,15 +65,20 @@ public class PhotoService {
     // POST /photos (camera simulator, field surveyor): faces hidden first, then stored, pushed live, new_photo event
     public PhotoDTOOut upload(MultipartFile file, String cameraId, String buildingId, String capturedAt,
                               String provenanceValue, String sequence, Integer frame) throws IOException {
-        registryService.check(buildingId);
         if (file == null || file.isEmpty()) {
             throw new ApiException("file is required");
         }
         Provenance provenance = provenanceValue == null || provenanceValue.isBlank()
                 ? Provenance.SYNTHETIC : Provenance.fromValue(provenanceValue);
+        return store(file.getBytes(), file.getOriginalFilename(), cameraId, buildingId, capturedAt, provenance, sequence, frame);
+    }
 
-        String suffix = suffixOf(file.getOriginalFilename());
-        byte[] data = file.getBytes();
+    // the same, for photos made inside the app (the demo camera)
+    public PhotoDTOOut store(byte[] original, String filename, String cameraId, String buildingId, String capturedAt,
+                             Provenance provenance, String sequence, Integer frame) throws IOException {
+        registryService.check(buildingId);
+        String suffix = suffixOf(filename);
+        byte[] data = original;
         boolean checked = false;
         int facesHidden = 0;
         if (privacyBlur) {

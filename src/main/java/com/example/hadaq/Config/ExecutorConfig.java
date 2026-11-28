@@ -26,7 +26,7 @@ public class ExecutorConfig {
     @Bean(name = SCHEDULER)
     public ThreadPoolTaskScheduler hadaqScheduler() {
         ThreadPoolTaskScheduler scheduler = new ThreadPoolTaskScheduler();
-        scheduler.setPoolSize(2);
+        scheduler.setPoolSize(4);  // the demo run, sensor feed, camera, vision
         scheduler.setThreadNamePrefix("hadaq-demo-");
         scheduler.initialize();
         return scheduler;

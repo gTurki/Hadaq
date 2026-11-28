@@ -6,6 +6,8 @@ import com.example.hadaq.Entity.Event;
 import com.example.hadaq.Enum.EventSource;
 import com.example.hadaq.Enum.EventType;
 import com.example.hadaq.Enum.Provenance;
+import com.example.hadaq.Events.HadaqEventStored;
+import org.springframework.context.ApplicationEventPublisher;
 import com.example.hadaq.Mapper.DTOMapper;
 import com.example.hadaq.Repository.EventRepository;
 import com.example.hadaq.Util.Ids;
@@ -36,10 +38,12 @@ public class EventService {
     private final AnomalyCooldownService anomalyCooldownService;
     private final RiskService riskService;
     private final ObjectProvider<MqttService> mqttService;  // lazy: MqttService also calls back into this service
+    private final ApplicationEventPublisher applicationEvents;
 
     public EventService(EventRepository eventRepository, RegistryService registryService, LiveService liveService,
                         AgentClient agentClient, AnomalyCooldownService anomalyCooldownService, RiskService riskService,
-                        ObjectProvider<MqttService> mqttService) {
+                        ObjectProvider<MqttService> mqttService, ApplicationEventPublisher applicationEvents) {
+        this.applicationEvents = applicationEvents;
         this.eventRepository = eventRepository;
         this.registryService = registryService;
         this.liveService = liveService;
@@ -93,6 +97,7 @@ public class EventService {
         }
         EventDTOOut dto = DTOMapper.toDTO(event);
         liveService.broadcast(LiveService.EVENT, dto);
+        applicationEvents.publishEvent(new HadaqEventStored(dto));
         if (publishMqtt) {
             mqttService.ifAvailable(mqtt -> mqtt.publishEvent(dto));
         }
